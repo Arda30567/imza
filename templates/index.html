@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital İmza ve Rapor Oluşturucu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/1.5.3/signature_pad.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dijital İmza ve Rapor Oluşturucu</h1>
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="showTab('pdf-signer')">PDF İmzalama</button>
+                <button class="tab-button" onclick="showTab('report-generator')">Rapor Oluştur</button>
+            </div>
+        </header>
+
+        <!-- PDF İmzalama Sekmesi -->
+        <div id="pdf-signer" class="tab-content active">
+            <div class="section">
+                <h2>PDF Yükle</h2>
+                <input type="file" id="pdf-file" accept=".pdf">
+                <div id="pdf-preview" class="preview-container"></div>
+            </div>
+
+            <div class="section">
+                <h2>İmza Yöntemi</h2>
+                <div class="signature-methods">
+                    <label>
+                        <input type="radio" name="signature-method" value="draw" checked>
+                        Çizim ile İmza
+                    </label>
+                    <label>
+                        <input type="radio" name="signature-method" value="upload">
+                        Fotoğraf Yükle
+                    </label>
+                </div>
+
+                <!-- Çizim İmza -->
+                <div id="draw-signature" class="signature-container">
+                    <h3>İmzanızı Çizin</h3>
+                    <canvas id="signature-canvas" width="400" height="200"></canvas>
+                    <div class="canvas-controls">
+                        <button type="button" onclick="clearCanvas()">Temizle</button>
+                        <button type="button" onclick="undoSignature()">Geri Al</button>
+                    </div>
+                </div>
+
+                <!-- Fotoğraf İmza -->
+                <div id="upload-signature" class="signature-container" style="display: none;">
+                    <h3>İmza Fotoğrafı Yükleyin</h3>
+                    <input type="file" id="signature-photo" accept=".png,.jpg,.jpeg">
+                    <div id="photo-preview" class="preview-container"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>İmza Konumu</h2>
+                <div class="coordinates">
+                    <label>
+                        Sayfa: 
+                        <input type="number" id="page-number" value="1" min="1">
+                    </label>
+                    <label>
+                        X: 
+                        <input type="number" id="signature-x" value="100" min="0">
+                    </label>
+                    <label>
+                        Y: 
+                        <input type="number" id="signature-y" value="100" min="0">
+                    </label>
+                </div>
+                <button type="button" class="primary-button" onclick="signPDF()">PDF İmzala ve İndir</button>
+            </div>
+        </div>
+
+        <!-- Rapor Oluşturucu Sekmesi -->
+        <div id="report-generator" class="tab-content">
+            <div class="section">
+                <h2>Rapor Bilgileri</h2>
+                <form id="report-form">
+                    <div class="form-row">
+                        <label>
+                            Firma Adı:
+                            <input type="text" name="company_name" required>
+                        </label>
+                        <label>
+                            Alıcı Adı:
+                            <input type="text" name="recipient_name" required>
+                        </label>
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>
+                            Tarih:
+                            <input type="date" name="date" required>
+                        </label>
+                    </div>
+                    
+                    <label>
+                        Açıklama:
+                        <textarea name="description" rows="4"></textarea>
+                    </label>
+
+                    <div class="products-section">
+                        <h3>Ürün/Hizmet Listesi</h3>
+                        <div id="products-list">
+                            <div class="product-row">
+                                <input type="text" name="product_name[]" placeholder="Ürün/Hizmet Adı" required>
+                                <input type="number" name="quantity[]" placeholder="Miktar" min="1" required>
+                                <input type="number" name="price[]" placeholder="Birim Fiyat" step="0.01" min="0" required>
+                                <button type="button" onclick="removeProduct(this)">Sil</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addProduct()">+ Ürün Ekle</button>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            <strong>Toplam: <span id="total-amount">0.00</span> TL</strong>
+                            <input type="hidden" name="total" id="total-input" value="0">
+                        </label>
+                    </div>
+
+                    <button type="submit" class="primary-button">Rapor Oluştur ve İndir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>İşlem yapılıyor...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
